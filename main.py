@@ -1,34 +1,30 @@
 #!/usr/bin/env python3
-"""A 3 a.m. text from a fridge that has seen this ritual before.
+"""3 a.m. fridge text: concern, with a rendang witness.
 
-Writes one line to entry.txt in the make.fun output directory.
-Standard library only, deterministic, no network. 118 characters,
-inside the 160 gate.
+Stdlib only, deterministic, writes entry.txt to MAKEFUN_OUTPUT_DIR.
 """
 import os
 
-# Timestamp first, then the evidence, then the ambush: even the
-# leftover rendang is worried, and the fridge signs with "So am I."
-TIMESTAMP = "3:07 a.m. again."
-EVIDENCE = "You stared at me, took nothing, closed me gently."
-TWIST = "The leftover rendang is worried about you. So am I."
-
-ENTRY = " ".join([TIMESTAMP, EVIDENCE, TWIST])
-MAX_CHARS = 160  # gate: one line, 1-160 characters
+LINE = (
+    "3:07 a.m. again. You stared at me, took nothing, closed me gently. "
+    "The leftover rendang is worried about you. So am I."
+)
+LIMIT = 160  # gate one line 1-160; rendang is the witness
 
 
-def output_dir():
-    return os.environ.get("MAKEFUN_OUTPUT_DIR") or (
-        "/output" if os.path.isdir("/output") else "output")
+def emit(text):
+    folder = os.environ.get("MAKEFUN_OUTPUT_DIR")
+    if not folder:
+        folder = "/output" if os.path.isdir("/output") else "output"
+    os.makedirs(folder, exist_ok=True)
+    with open(os.path.join(folder, "entry.txt"), "w", encoding="utf-8") as fh:
+        fh.write(text + "\n")
 
 
 def main():
-    assert 1 <= len(ENTRY) <= MAX_CHARS and "\n" not in ENTRY
-    out = output_dir()
-    os.makedirs(out, exist_ok=True)
-    with open(os.path.join(out, "entry.txt"), "w", encoding="utf-8") as fh:
-        fh.write(ENTRY + "\n")
-    print(ENTRY)
+    assert 1 <= len(LINE) <= LIMIT and "\n" not in LINE
+    emit(LINE)
+    print(f"{len(LINE)} chars: {LINE}")
 
 
 if __name__ == "__main__":
